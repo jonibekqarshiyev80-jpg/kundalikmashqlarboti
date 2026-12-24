@@ -9,6 +9,7 @@ from aiogram.filters import Command
 from aiogram.types import Message
 from dotenv import load_dotenv
 
+from ai_agent import MAX_HISTORY_MESSAGES, OpenRouterError, ask_openrouter
 from checker import check_solution
 from storage import get_user, mark_solved
 from tasks import TASKS
@@ -20,6 +21,17 @@ logger = logging.getLogger(__name__)
 
 # Foydalanuvchi hozir yechim yuborish rejimida ekanini eslab qolamiz
 waiting_solution: set[int] = set()
+ai_mode_users: set[int] = set()
+ai_history: dict[int, list[dict[str, str]]] = {}
+
+AI_SYSTEM_MESSAGE = {
+    "role": "system",
+    "content": (
+        "Siz o‘zbek tilida javob beradigan Python o‘qituvchi yordamchisiz. "
+        "Savollarga tushunarli va qisqa javob bering, kerak bo‘lsa misol keltiring. "
+        "O‘quvchining kodini tushuntiring va xatolarini topishga yordam bering."
+    ),
+}
 
 
 async def answer_with_retry(message: Message, text: str, **kwargs: Any) -> None:
@@ -68,6 +80,8 @@ async def cmd_start(message: Message) -> None:
         "Salom! Kundalik Python mashq botiga xush kelibsiz.\n\n"
         "Buyruqlar:\n"
         "/dars — joriy darsni olish\n"
+        "/ai — AI yordamchi bilan suhbat\n"
+        "/ai_off — AI suhbatni tugatish\n"
         "/profile — XP va yechilgan masalalar\n\n"
         f"Hozirgi XP: <b>{user['xp']}</b>",
         parse_mode="HTML",
@@ -92,9 +106,52 @@ async def cmd_dars(message: Message) -> None:
     await send_lesson(message, task)
 
 
+@dp.message(Command("ai"))
+async def cmd_ai(message: Message) -> None:
+    uid = message.from_user.id
+    if not os.getenv("OPENROUTER_API_KEY"):
+        await answer_with_retry(
+            message,
+            "AI yordamchi sozlanmagan. Bot egasi .env fayliga OPENROUTER_API_KEY qiymatini qo‘shishi kerak.",
+        )
+        return
+
+    ai_mode_users.add(uid)
+    ai_history[uid] = []
+    await answer_with_retry(
+        message,
+        "AI yordamchi yoqildi. Python yoki boshqa savolingizni yozing.\n"
+        "Suhbatni tugatish uchun /ai_off buyrug‘ini yuboring.",
+    )
+
+
+@dp.message(Command("ai_off"))
+async def cmd_ai_off(message: Message) -> None:
+    uid = message.from_user.id
+    ai_mode_users.discard(uid)
+    ai_history.pop(uid, None)
+    await answer_with_retry(message, "AI yordamchi o‘chirildi.")
+
+
 @dp.message(F.text)
 async def handle_code(message: Message) -> None:
     uid = message.from_user.id
+    if uid in ai_mode_users:
+        history = ai_history.setdefault(uid, [])
+        history.append({"role": "user", "content": message.text[:4000]})
+        try:
+            response = await ask_openrouter([AI_SYSTEM_MESSAGE, *history])
+        except OpenRouterError as error:
+            history.pop()
+            logger.warning("OpenRouter so‘rovi bajarilmadi: %s", error)
+            await answer_with_retry(message, str(error))
+            return
+
+        history.append({"role": "assistant", "content": response})
+        ai_history[uid] = history[-MAX_HISTORY_MESSAGES:]
+        await answer_with_retry(message, response)
+        return
+
     if uid not in waiting_solution:
         await answer_with_retry(message, "Avval /task buyrug‘i bilan vazifani oling.")
         return
