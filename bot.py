@@ -7,6 +7,7 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.exceptions import TelegramNetworkError
 from aiogram.filters import Command
 from aiogram.types import Message
+from aiohttp import web
 from dotenv import load_dotenv
 
 from ai_agent import MAX_HISTORY_MESSAGES, OpenRouterError, ask_openrouter
@@ -179,7 +180,25 @@ async def handle_code(message: Message) -> None:
 
 
 async def main() -> None:
-    await dp.start_polling(bot)
+    app = web.Application()
+
+    async def health(_request: web.Request) -> web.Response:
+        return web.json_response({"status": "ok", "service": "kundalikmashqlarboti"})
+
+    app.router.add_get("/", health)
+    app.router.add_get("/health", health)
+
+    port = int(os.getenv("PORT", "10000"))
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logger.info("HTTP health server started on port %s", port)
+
+    try:
+        await dp.start_polling(bot)
+    finally:
+        await runner.cleanup()
 
 
 if __name__ == "__main__":
