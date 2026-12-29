@@ -221,6 +221,41 @@ TASKS.extend(
     ]
 )
 
+TASKS.extend(
+    [
+        _make_task(50, "Ro‘yxat uzunligi", "royxat_uzunligi(sonlar)", "Ro‘yxatdagi elementlar sonini hisoblab qaytarsin.", [(([2, 4, 6],), 3), (([],), 0)]),
+        _make_task(51, "Ro‘yxat yig‘indisi", "royxat_yigindisi(sonlar)", "Ro‘yxatdagi sonlar yig‘indisini hisoblasin.", [(([2, 3, 5],), 10), (([-2, 7],), 5)]),
+        _make_task(52, "Ro‘yxatdagi eng katta son", "royxat_kattasi(sonlar)", "Bo‘sh bo‘lmagan ro‘yxatdagi eng katta sonni qaytarsin.", [(([2, 9, 4],), 9), (([-5, -2, -8],), -2)]),
+        _make_task(53, "Juft sonlar soni", "juftlar_soni(sonlar)", "Ro‘yxatda nechta juft son borligini qaytarsin.", [(([1, 2, 4, 7],), 2), (([3, 5],), 0)]),
+        _make_task(54, "Ro‘yxatni teskari qilish", "royxatni_teskari(sonlar)", "Ro‘yxat elementlarini teskari tartibda yangi ro‘yxat qilib qaytarsin.", [(([1, 2, 3],), [3, 2, 1]), (([5],), [5])]),
+        _make_task(55, "Ro‘yxatdagi son bormi", "son_bormi(sonlar, son)", "Son ro‘yxatda bo‘lsa <code>True</code>, aks holda <code>False</code> qaytarsin.", [(([1, 3, 5], 3), True), (([1, 3, 5], 2), False)]),
+        _make_task(56, "Musbat sonlarni ajratish", "musbat_sonlar(sonlar)", "Ro‘yxatdan faqat musbat sonlarni saqlagan yangi ro‘yxat qaytarsin.", [(([-2, 0, 3, 5],), [3, 5]), (([-1, -4],), [])]),
+        _make_task(57, "Ikki ro‘yxatni birlashtirish", "royxatlarni_birlashtir(a, b)", "Ikki ro‘yxat elementlarini tartibini saqlagan holda bitta yangi ro‘yxatga birlashtirsin.", [(([1, 2], [3]), [1, 2, 3]), (([], [4, 5]), [4, 5])]),
+        _make_task(58, "Ro‘yxatdagi takrorlar", "takrorlar_soni(sonlar)", "Ro‘yxatda birinchi marta uchraganidan keyin yana takrorlangan elementlar sonini qaytarsin.", [(([1, 2, 1, 3, 2],), 2), (([4, 5, 6],), 0)], 15),
+        _make_task(59, "Ro‘yxatdan juft indekslar", "juft_indekslar(matn)", "Matnning 0, 2, 4 kabi juft indekslarida turgan belgilaridan yangi matn yasasin.", [(("salom",), "slo"), (("Python",), "Pto")]),
+        _make_task(60, "So‘zlar soni", "sozlar_soni(matn)", "Bo‘sh joylar bilan ajratilgan matndagi so‘zlar sonini qaytarsin.", [(("salom dunyo",), 2), (("Python",), 1), (("",), 0)]),
+        _make_task(61, "Raqamlar yig‘indisi", "raqamlar_yigindisi(son)", "Musbat butun son raqamlari yig‘indisini hisoblasin.", [((123,), 6), ((405,), 9)]),
+        _make_task(62, "Raqamlar soni", "raqamlar_soni(son)", "Musbat butun son nechta raqamdan iboratligini qaytarsin.", [((7,), 1), ((2048,), 4)]),
+        _make_task(63, "Palindrommi", "palindrommi(matn)", "Matn oldidan ham, orqasidan ham bir xil o‘qilsa <code>True</code> qaytarsin.", [(("alla",), True), (("salom",), False)]),
+        _make_task(64, "Unlilar soni", "unlilar_soni(matn)", "Matndagi ingliz alifbosi a, e, i, o, u unlilari sonini hisoblasin; katta harflarni ham sanasin.", [(("Salom",), 2), (("PYTHON",), 1)]),
+        _make_task(65, "Eng uzun so‘z", "eng_uzun_soz(matn)", "Bo‘sh joy bilan ajratilgan matndagi eng uzun so‘zni qaytarsin. Teng uzunlikda birinchi uchraganini tanlasin.", [(("men Python o‘rganaman",), "o‘rganaman"), (("katta uy",), "katta")], 15),
+        _make_task(66, "Ro‘yxat elementlarini kvadratlash", "kvadratlar(sonlar)", "Har bir sonning kvadratidan iborat yangi ro‘yxat qaytarsin.", [(([2, -3, 4],), [4, 9, 16]), (([],), [])]),
+        _make_task(67, "Ro‘yxatni saralash", "sarala(sonlar)", "Sonlarni o‘sish tartibida saralangan yangi ro‘yxat qilib qaytarsin; dastlabki ro‘yxatni o‘zgartirmasin.", [(([3, 1, 2],), [1, 2, 3]), (([5, -1],), [-1, 5])], 15),
+        _make_task(68, "Ro‘yxatdagi eng kichik son", "royxat_kichigi(sonlar)", "Bo‘sh bo‘lmagan ro‘yxatdagi eng kichik sonni qaytarsin.", [(([2, 9, 4],), 2), (([-5, -2, -8],), -8)]),
+        _make_task(69, "O‘rtacha qiymat", "ortacha(sonlar)", "Bo‘sh bo‘lmagan sonlar ro‘yxatining arifmetik o‘rtachasini qaytarsin.", [(([2, 4, 6],), 4.0), (([5, 10],), 7.5)], 15),
+        _make_task(70, "Tub sonmi", "tub_sonmi(son)", "2 dan katta yoki teng son tub bo‘lsa <code>True</code>, aks holda <code>False</code> qaytarsin.", [((2,), True), ((7,), True), ((9,), False), ((1,), False)], 20),
+        _make_task(71, "Faktorial", "faktorial(son)", "Manfiy bo‘lmagan butun son faktorialini qaytarsin. 0 faktoriali 1 ga teng.", [((0,), 1), ((1,), 1), ((5,), 120)], 20),
+        _make_task(72, "Fibonachchi soni", "fibonachchi(indeks)", "Fibonachchi ketma-ketligining berilgan 0 dan boshlangan indeksidagi sonni qaytarsin: 0, 1, 1, 2, 3, 5...", [((0,), 0), ((1,), 1), ((6,), 8)], 20),
+        _make_task(73, "Sonni raqamlar bilan almashtirish", "raqamni_almashtir(matn)", "Matndagi har bir 0 raqamini 1 raqamiga almashtirsin.", [(("2020",), "2121"), (("salom",), "salom")]),
+        _make_task(74, "Lug‘atdan qiymat olish", "qiymatni_ol(lugat, kalit)", "Kalit lug‘atda bo‘lsa uning qiymatini, bo‘lmasa <code>\"topilmadi\"</code> matnini qaytarsin.", [(({"ism": "Ali"}, "ism"), "Ali"), (({}, "yosh"), "topilmadi")]),
+        _make_task(75, "Lug‘at qiymatlari yig‘indisi", "qiymatlar_yigindisi(lugat)", "Lug‘atdagi son qiymatlarning yig‘indisini qaytarsin.", [(({"a": 2, "b": 3},), 5), (({},), 0)]),
+        _make_task(76, "Raqamlarni teskari yozish", "raqamlarni_teskari(son)", "Musbat butun son raqamlarini teskari tartibda yangi butun son qilib qaytarsin.", [((1234,), 4321), ((90,), 9)]),
+        _make_task(77, "Eng ko‘p uchragan harf", "eng_kop_harf(matn)", "Bo‘sh bo‘lmagan matnda eng ko‘p uchraydigan harfni qaytarsin. Teng bo‘lsa birinchi uchraganini tanlasin.", [(("banana",), "a"), (("salom",), "s")], 20),
+        _make_task(78, "Sonlar oralig‘i yig‘indisi", "oraliq_yigindisi(n)", "1 dan n gacha bo‘lgan musbat butun sonlar yig‘indisini qaytarsin. n 0 bo‘lsa 0 qaytarsin.", [((1,), 1), ((5,), 15), ((0,), 0)]),
+        _make_task(79, "Mukammal sonmi", "mukammal_sonmi(son)", "O‘zidan kichik musbat bo‘luvchilari yig‘indisi o‘ziga teng bo‘lsa <code>True</code> qaytarsin.", [((6,), True), ((28,), True), ((12,), False)], 20),
+    ]
+)
+
 
 _LESSON_ORDER = [
     0, 10, 11, 12, 4, 20, 24, 25, 14, 2,
@@ -228,6 +263,9 @@ _LESSON_ORDER = [
     7, 43, 45, 49, 39, 40, 44, 42, 29, 26,
     27, 8, 30, 35, 36, 28, 31, 32, 33, 37,
     34, 38, 21, 22, 23, 9, 19, 18, 47, 48,
+    50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+    60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+    70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
 ]
 _tasks_by_id = {task["id"]: task for task in TASKS}
 TASKS = []
@@ -243,3 +281,18 @@ for lesson_id, task_id in enumerate(_LESSON_ORDER):
     else:
         task["difficulty"] = "Murakkab"
     TASKS.append(task)
+
+LEGACY_TASK_ID_TO_ID = {
+    task_id: lesson_id for lesson_id, task_id in enumerate(_LESSON_ORDER)
+}
+
+
+def get_next_unsolved_task_id(
+    solved_task_ids: list[int], start_task_id: int = 0
+) -> int | None:
+    solved = set(solved_task_ids)
+    for offset in range(len(TASKS)):
+        task_id = (start_task_id + offset) % len(TASKS)
+        if task_id not in solved:
+            return task_id
+    return None

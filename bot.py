@@ -12,8 +12,8 @@ from dotenv import load_dotenv
 
 from ai_agent import MAX_HISTORY_MESSAGES, OpenRouterError, ask_openrouter
 from checker import check_solution
-from storage import get_user, mark_solved
-from tasks import TASKS
+from storage import get_user, mark_solved, set_current_task_id
+from tasks import TASKS, get_next_unsolved_task_id
 
 load_dotenv()
 bot = Bot(token=os.environ["BOT_TOKEN"])
@@ -54,14 +54,23 @@ async def answer_with_retry(message: Message, text: str, **kwargs: Any) -> None:
             await asyncio.sleep(delay)
 
 
-def get_task_by_id(task_id: int) -> dict:
+def get_task_by_id(task_id: int | None) -> dict | None:
     for task in TASKS:
         if task["id"] == task_id:
             return task
-    return TASKS[0]
+    return None
 
 
-async def send_lesson(message: Message, task: dict) -> None:
+async def send_lesson(message: Message, task: dict | None) -> None:
+    if task is None:
+        waiting_solution.discard(message.from_user.id)
+        await answer_with_retry(
+            message,
+            f"Tabriklayman! Siz barcha {len(TASKS)} ta Python mashqini yechdingiz. "
+            "Hozircha yangi mashqlar yo‘q.",
+        )
+        return
+
     waiting_solution.add(message.from_user.id)
     await answer_with_retry(
         message,
@@ -95,7 +104,7 @@ async def cmd_profile(message: Message) -> None:
     await answer_with_retry(
         message,
         f"XP: <b>{user['xp']}</b>\n"
-        f"Yechilgan vazifalar soni: <b>{len(user['solved'])}</b>",
+        f"Yechilgan vazifalar soni: <b>{len(user['solved'])}/{len(TASKS)}</b>",
         parse_mode="HTML",
     )
 
@@ -104,6 +113,16 @@ async def cmd_profile(message: Message) -> None:
 async def cmd_dars(message: Message) -> None:
     user = get_user(message.from_user.id)
     task = get_task_by_id(user["current_task_id"])
+    if task is None or task["id"] in user["solved"]:
+        start_id = user["current_task_id"]
+        if start_id is None:
+            start_id = 0
+        elif task is not None:
+            start_id += 1
+        next_id = get_next_unsolved_task_id(user["solved"], start_id)
+        if next_id is not None:
+            set_current_task_id(message.from_user.id, next_id)
+        task = get_task_by_id(next_id)
     await send_lesson(message, task)
 
 
@@ -159,24 +178,40 @@ async def handle_code(message: Message) -> None:
 
     user = get_user(uid)
     task = get_task_by_id(user["current_task_id"])
+    if task is None:
+        waiting_solution.discard(uid)
+        await answer_with_retry(
+            message,
+            f"Tabriklayman! Siz barcha {len(TASKS)} ta Python mashqini yechdingiz. "
+            "Hozircha yangi mashqlar yo‘q.",
+        )
+        return
+
     ok, feedback = check_solution(message.text, task["func_name"], task["tests"])
 
     if not ok:
         await answer_with_retry(message, f"Qayta urinib ko‘ring:\n{feedback}")
         return
 
-    next_id = (task["id"] + 1) % len(TASKS)
+    solved_ids = [*user["solved"], task["id"]]
+    next_id = get_next_unsolved_task_id(solved_ids, task["id"] + 1)
     updated = mark_solved(uid, task["id"], task["xp"], next_id)
     waiting_solution.discard(uid)
 
+    next_lesson_message = (
+        "Keyingi dars:"
+        if next_id is not None
+        else f"Siz barcha {len(TASKS)} ta Python mashqini yechdingiz!"
+    )
     await answer_with_retry(
         message,
         f"Zo‘r! {feedback}\n"
         f"+{task['xp']} XP qo‘shildi. Jami XP: <b>{updated['xp']}</b>\n"
-        "Keyingi dars:",
+        f"{next_lesson_message}",
         parse_mode="HTML",
     )
-    await send_lesson(message, get_task_by_id(updated["current_task_id"]))
+    if next_id is not None:
+        await send_lesson(message, get_task_by_id(updated["current_task_id"]))
 
 
 async def main() -> None:
